@@ -1,0 +1,40 @@
+project:
+  name: "news-insights"
+  timezone: "Asia/Ho_Chi_Minh"
+  language: "vi"          # vi or en
+  max_articles_per_source: 50
+  min_article_chars: 500
+
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+
+crawl:
+  sources:
+    - name: "vnexpress_thoi_su"
+      url: "https://vnexpress.net/thoi-su"
+      domain: "vnexpress.net"
+      link_selector: "h3.title-news a"
+      content_selector: "article p"
+    - name: "tuoitre_thoi_su"
+      url: "https://tuoitre.vn/thoi-su.htm"
+      domain: "tuoitre.vn"
+      link_selector: "h3 a"
+      content_selector: "div#main-detail-body p"
+
+summarization:
+  model: "facebook/bart-large-cnn"   # good EN baseline; for VI consider "VietAI/vit5-base" fine-tuned for summarization
+  max_length: 90
+  min_length: 30
+  do_sample: false
+
+classification:
+  labels: ["Chính trị", "Kinh tế", "Xã hội", "Công nghệ", "Thể thao", "Giải trí", "Sức khỏe", "Giáo dục", "Môi trường"]
+  hypothesis_template: "Bài báo này thuộc chủ đề: {}."   # zero-shot template
+  model: "facebook/bart-large-mnli"  # multilingual alternatives: MoritzLaurer/mDeBERTa-v3-base-mnli-xnli
+
+keywords:
+  top_n: 6
+
+app:
+  port: 8501
